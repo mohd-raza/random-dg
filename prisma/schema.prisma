@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  timezone  String   @default("America/New_York")
+  createdAt DateTime @default(now())
+  entries   Entry[]
+  streak    Streak?
+}
+
+model Entry {
+  id        String   @id @default(cuid())
+  title     String?
+  content   String
+  mood      Int      @default(5)
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Streak {
+  id            String   @id @default(cuid())
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  lastEntry     DateTime?
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
